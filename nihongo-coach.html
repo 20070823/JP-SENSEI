@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nihongo Sensei AI｜日語聽力與文法家教機器人</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --paper: #FFFDF9;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --border: #E2DBD0;
+      --indigo: #23395B;
+      --indigo-soft: #EBF0F7;
+      --vermilion: #D6453A;
+      --vermilion-soft: #FCECEB;
+      --matcha: #2B7A58;
+      --matcha-soft: #E8F5EE;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', 'Noto Sans JP', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--indigo);
+      color: #FFF;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--vermilion);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--vermilion);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      font-family: 'Noto Sans JP', sans-serif;
+      box-shadow: 0 4px 12px rgba(214, 69, 58, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-bar input {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFF;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+    }
+
+    .api-bar input::placeholder { color: #CBD5E1; }
+
+    .api-bar select {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFF;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .api-bar select option { color: var(--ink); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.14);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FBBF24;
+    }
+    .status-dot.live { background: #34D399; }
+
+    /* Workspace Layout */
+    .workspace {
+      max-width: 1440px;
+      margin: 16px auto;
+      padding: 0 18px 24px;
+      display: grid;
+      grid-template-columns: 300px 1fr 390px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FAF8F2;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .card-body { padding: 14px 16px; }
+
+    /* Sidebar Controls */
+    .control-group { margin-bottom: 15px; }
+    .control-group:last-child { margin-bottom: 0; }
+
+    .label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.4px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--ink);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .pill-btn:hover { border-color: var(--indigo); }
+    .pill-btn.active {
+      background: var(--indigo);
+      color: #FFF;
+      border-color: var(--indigo);
+    }
+
+    .level-desc {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .scenario-btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      border-radius: 12px;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .scenario-btn:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .scenario-btn.active {
+      border-color: var(--vermilion);
+      background: var(--vermilion-soft);
+    }
+    .scenario-btn strong { font-size: 13px; color: var(--ink); }
+    .scenario-btn span { font-size: 11px; color: var(--muted); }
+    .scenario-btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .room-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-style: normal;
+      display: none;
+      white-space: nowrap;
+    }
+    .room-badge.has-msgs { display: inline-block; }
+
+    .preset-test-btn {
+      width: 100%;
+      border: 1px dashed #CBD5E1;
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 11.5px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: all 0.15s;
+    }
+    .preset-test-btn:last-child { margin-bottom: 0; }
+    .preset-test-btn:hover { border-color: var(--vermilion); background: #FFF5F5; }
+    .preset-test-btn b { color: var(--vermilion); display: block; font-size: 11px; }
+
+    /* Chat Area */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 110px);
+      min-height: 680px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF7F0 100%);
+    }
+
+    .divider-pill {
+      align-self: center;
+      background: #EFEAE0;
+      color: var(--indigo);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 94%;
+      gap: 6px;
+    }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot { align-self: flex-start; align-items: flex-start; width: 100%; max-width: 98%; }
+
+    .bubble-user {
+      background: var(--indigo);
+      color: #FFF;
+      padding: 11px 15px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(35, 57, 91, 0.15);
+    }
+    .bubble-user .meta-tag {
+      font-size: 11px;
+      color: #93C5FD;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .bot-response-card {
+      width: 100%;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-main {
+      background: var(--indigo-soft);
+      border-left: 4px solid var(--indigo);
+      padding: 11px 14px;
+      border-radius: 10px;
+    }
+
+    .reply-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .level-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo);
+      color: #FFF;
+    }
+
+    .reply-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 4px;
+    }
+
+    .reply-reading {
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+
+    .reply-zh {
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .tts-inline-btn {
+      margin-top: 7px;
+      border: 1px solid #BFDBFE;
+      background: #FFF;
+      color: var(--indigo);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tts-inline-btn:hover { background: #EFF6FF; }
+
+    /* Inline Improvement Advice Box */
+    .advice-box {
+      border: 1px solid #F3D4D1;
+      background: #FFF9F8;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .advice-box.ok {
+      border-color: #B7E4CE;
+      background: var(--matcha-soft);
+    }
+
+    .advice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--vermilion);
+      margin-bottom: 6px;
+    }
+    .advice-box.ok .advice-header { color: var(--matcha); }
+
+    .advice-saved-tag {
+      font-size: 11px;
+      background: var(--vermilion);
+      color: #FFF;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .advice-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    @media (max-width: 680px) { .advice-compare { grid-template-columns: 1fr; } }
+
+    .diff-bad {
+      background: var(--vermilion-soft);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .diff-good {
+      background: var(--matcha-soft);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .diff-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .followup-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 12.5px;
+    }
+
+    .hint-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .hint-chip {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Noto Sans JP', 'Noto Sans TC', sans-serif;
+    }
+    .hint-chip:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+
+    /* Text-only Composer */
+    .composer {
+      border-top: 1px solid var(--border);
+      background: #FAF8F2;
+      padding: 11px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #F1F5F9; }
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFF;
+      border-color: var(--indigo);
+    }
+    .btn-primary:hover { background: #1A2B45; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row textarea {
+      flex: 1;
+      resize: none;
+      height: 52px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-row textarea:focus { border-color: var(--indigo); }
+
+    /* Right Panel: Cumulative Grammar Review + PNG Flashcard */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 110px);
+      min-height: 680px;
+    }
+
+    .review-list {
+      padding: 12px 14px;
+      overflow-y: auto;
+      max-height: 270px;
+      border-bottom: 1px solid var(--border);
+      background: #FAF8F2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-empty {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #FFF;
+    }
+
+    .review-item {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--vermilion);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .review-item:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .review-item.active {
+      border-color: var(--indigo);
+      box-shadow: 0 2px 10px rgba(35, 57, 91, 0.12);
+      background: #F4F7FC;
+    }
+
+    .review-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--vermilion);
+      margin-bottom: 3px;
+    }
+    .review-bad {
+      font-size: 12px;
+      color: #64748B;
+      text-decoration: line-through;
+    }
+    .review-good {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--matcha);
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    .card-canvas-wrap {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .study-card-canvas {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">日</div>
+      <div>
+        <h1>Nihongo Sensei AI｜日語聽力與文法家教</h1>
+        <p>N5–N1 分級對話 × 即時句子改進 × 右側文法復盤錯題本（TAICA 期末專案｜劉羿頡 114704026）</p>
+      </div>
+    </div>
+    <div class="api-bar">
+      <input type="password" id="apiKeyInput" placeholder="貼上 Gemini API Key（未填可先用 Demo 模式）" />
+      <select id="modelSelect" title="對話模型">
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+        <option value="gemini-3-flash">gemini-3-flash</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+      </select>
+      <span class="status-pill" id="modeBadge">
+        <span class="status-dot" id="modeDot"></span>
+        <span id="modeText">Demo 展示模式</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar -->
+    <section class="card">
+      <div class="card-header">
+        <h2>🎯 程度分級與情境切換</h2>
+      </div>
+      <div class="card-body">
+        <div class="control-group">
+          <span class="label">日語程度分級（即時改變 AI 回覆難度）</span>
+          <div class="level-grid" id="levelPills">
+            <button class="pill-btn" data-level="N5">N5 入門</button>
+            <button class="pill-btn active" data-level="N4-N3">N4–N3 日常</button>
+            <button class="pill-btn" data-level="N2">N2 進階</button>
+            <button class="pill-btn" data-level="N1">N1 母語/商務</button>
+          </div>
+          <div class="level-desc" id="levelDesc">N4–N3：實用生活對話，2–3 句、附完整平假名讀音。</div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">對話角色扮演情境（4 個獨立聊天室，切換自動保留各自紀錄）</span>
+          <div class="scenario-list" id="scenarioList">
+            <button class="scenario-btn active" data-scenario="konbini">
+              <div class="scenario-btn-row"><strong>🏪 便利商店／餐廳點餐</strong><em class="room-badge" data-room-badge="konbini"></em></div>
+              <span>練習量詞、加熱需求與禮貌點餐</span>
+            </button>
+            <button class="scenario-btn" data-scenario="station">
+              <div class="scenario-btn-row"><strong>🚉 東京車站問路</strong><em class="room-badge" data-room-badge="station"></em></div>
+              <span>練習方向、助詞 に／で／へ 與轉乘</span>
+            </button>
+            <button class="scenario-btn" data-scenario="friends">
+              <div class="scenario-btn-row"><strong>☕ 日本朋友咖啡廳聊天</strong><em class="room-badge" data-room-badge="friends"></em></div>
+              <span>練習常體／敬體切換與週末分享</span>
+            </button>
+            <button class="scenario-btn" data-scenario="interview">
+              <div class="scenario-btn-row"><strong>💼 日商／打工面試</strong><em class="room-badge" data-room-badge="interview"></em></div>
+              <span>練習自我介紹、志望動機與敬語</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">一鍵測試（常見台式日語錯句）</span>
+          <button class="preset-test-btn" data-text="すみません、コーヒーを二つがほしいです。あたためてください。">
+            <b>測試 1｜助詞重複＋點餐搭配</b>
+            すみません、コーヒーを二つがほしいです。あたためてください。
+          </button>
+          <button class="preset-test-btn" data-text="昨日、渋谷で友達を会いました。とても楽しかったですよ！">
+            <b>測試 2｜動詞助詞誤用＋敬常體混用</b>
+            昨日、渋谷で友達を会いました。とても楽しかったですよ！
+          </button>
+          <button class="preset-test-btn" data-text="東京駅はどこで行きますか？電車の乗りたいです。">
+            <b>測試 3｜疑問詞誤用＋搭乘助詞</b>
+            東京駅はどこで行きますか？電車の乗りたいです。
+          </button>
+          <button class="preset-test-btn" data-text="私は工工系の劉です。日本語を勉強することが一年ぐらい。">
+            <b>測試 4｜面試敬語詞彙與時態殘缺</b>
+            私は工工系の劉です。日本語を勉強することが一年ぐらい。
+          </button>
+        </div>
+
+        <div class="control-group">
+          <span class="label">AI 日文聽力朗讀聲線與語速</span>
+          <select id="voiceEngineSelect" style="width:100%; padding:8px 10px; border-radius:10px; border:1px solid var(--border); font-size:12.5px; font-weight:700; margin-bottom:7px; background:#FFF;">
+            <option value="Leda">🌸 Gemini 女聲｜Leda（自然溫柔・預載加速）</option>
+            <option value="Aoede">☕ Gemini 女聲｜Aoede（輕快清晰・預載加速）</option>
+            <option value="Kore">🎓 Gemini 女聲｜Kore（沉穩家教・預載加速）</option>
+            <option value="browser">⚡ 瀏覽器日語女聲（0秒即時・Edge 內建 Nanami）</option>
+          </select>
+          <div class="pill-grid" id="speedPills">
+            <button class="pill-btn" data-speed="0.75">0.75x 慢速</button>
+            <button class="pill-btn active" data-speed="0.95">0.95x 標準</button>
+            <button class="pill-btn" data-speed="1.15">1.15x 自然</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center: Chat & Inline Improvement Advice -->
+    <section class="card chat-card">
+      <div class="card-header">
+        <h2>💬 <span id="activeRoomTitle">🏪 便利商店／餐廳點餐</span></h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="activeVoiceBadge" style="font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:var(--indigo-soft); color:var(--indigo);">🔊 聽力朗讀就緒</span>
+          <button class="btn" id="autoSpeakBtn" title="AI 回覆後自動朗讀">🔊 自動朗讀：開</button>
+          <button class="btn" id="clearChatBtn">🗑️ 清除本情境對話</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="composer">
+        <div class="status-line">
+          <span id="voiceStatus">輸入你的日文句子，AI 會用指定程度回覆、提供聽力朗讀與句子改進建議</span>
+        </div>
+        <div class="input-row">
+          <textarea id="userInput" placeholder="輸入你的日文句子（例如：すみません、おにぎりを温めてください）... 按 Enter 送出"></textarea>
+          <button class="btn btn-primary" id="sendBtn" style="padding:0 20px;">送出練習</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Cumulative Grammar Review + PNG Card -->
+    <section class="card right-panel">
+      <div class="card-header">
+        <h2>📚 文法復盤筆記</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="reviewCountBadge" style="font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:999px; background:var(--vermilion-soft); color:var(--vermilion);">已收錄 0 筆</span>
+          <button class="btn" id="clearReviewBtn" style="padding:4px 9px; font-size:11.5px;">清空復盤</button>
+        </div>
+      </div>
+
+      <div class="review-list" id="reviewList">
+        <div class="review-empty">目前還沒有收錄文法錯題。<br/>當你的句子有文法錯誤時，會自動記錄到這裡供點選複習！</div>
+      </div>
+
+      <div class="card-canvas-wrap">
+        <canvas id="studyCardCanvas" class="study-card-canvas" width="660" height="780"></canvas>
+        <button class="btn btn-primary" id="downloadCardBtn" style="width:100%; justify-content:center;">⬇️ 下載目前文法復盤圖卡 (PNG)</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LEVEL_PROFILES = {
+      "N5": {
+        label: "N5 入門",
+        shortDesc: "N5：極簡短句（25 字內）、基本平假名與「です／ます」，附羅馬拼音。",
+        promptRule: "【N5 入門級要求】1) reply_jp 必須簡短明確（最多 1–2 句、總字數約 25 字內），只使用 N5 基礎單字與「です／ます」禮貌體，盡量多用平假名少用難漢字。2) reply_reading 請提供完整羅馬拼音（Romaji）。3) 改進建議與追問必須簡單直覺。",
+        greetings: {
+          konbini: { jp: "いらっしゃいませ！なにを かいますか？", reading: "Irasshaimase! Nani wo kaimasu ka?", zh: "歡迎光臨！請問要買什麼呢？" },
+          station: { jp: "こんにちは！どこへ いきますか？", reading: "Konnichiwa! Doko e ikimasu ka?", zh: "你好！請問要去哪裡呢？" },
+          friends: { jp: "こんにちは！げんき ですか？", reading: "Konnichiwa! Genki desu ka?", zh: "你好！最近有精神嗎？" },
+          interview: { jp: "はじめまして！おなまえは なんですか？", reading: "Hajimemashite! Onamae wa nan desu ka?", zh: "初次見面！請問您的名字是？" }
+        },
+        hints: {
+          konbini: ["コーヒーを ひとつ ください。", "おべんとうを おねがいします。"],
+          station: ["とうきょうえきへ いきたいです。", "トイレは どこですか？"],
+          friends: ["はい、げんきです！", "きょうは あついですね。"],
+          interview: ["はじめまして、りゅうです。", "だいがくせいです。よろしく おねがいします。"]
+        }
+      },
+      "N4-N3": {
+        label: "N4–N3 日常",
+        shortDesc: "N4–N3：實用生活對話（2–3 句），使用「〜んですが」等日常句型，附完整平假名。",
+        promptRule: "【N4–N3 日常進階要求】1) reply_jp 使用自然日常会話（2–3 句），可運用「〜んですが」「〜たり」「〜てみる」等 N4–N3 實用文法，並配合情境選擇禮貌體或親切常體。2) reply_reading 請給全句平假名讀音。",
+        greetings: {
+          konbini: { jp: "いらっしゃいませ！ご注文はお決まりですか？袋はお付けしますか？", reading: "いらっしゃいませ！ごちゅうもんはおきまりですか？ふくろはおつけしますか？", zh: "歡迎光臨！請問決定好要點什麼了嗎？需要袋子嗎？" },
+          station: { jp: "こんにちは！何かお探しですか？どちらまで行かれますか？", reading: "こんにちは！なにかおさがしですか？どちらまでいかれますか？", zh: "你好！請問在找什麼嗎？您要前往哪裡呢？" },
+          friends: { jp: "久しぶり！元気だった？最近、何か面白いことあった？", reading: "ひさしぶり！げんきだった？さいきん、なにかおもしろいことあった？", zh: "好久不見！最近好嗎？最近有沒有發生什麼有趣的事？" },
+          interview: { jp: "本日はお越しいただきありがとうございます。まず、簡単な自己紹介をお願いします。", reading: "ほんじつはおこしいただきありがとうございます。まず、かんたんなじこしょうかいをおねがいします。", zh: "感謝您今天前來。首先請簡單自我介紹。" }
+        },
+        hints: {
+          konbini: ["ホットコーヒーを一つお願いします。", "すみません、このお弁当を温めてもらえますか？"],
+          station: ["すみません、山手線のホームはどこですか？", "新宿駅へ行きたいんですが、どの電車に乗ればいいですか？"],
+          friends: ["元気だよ！昨日、友達と渋谷で映画を見たんだ。", "先週、新しい日本語の勉強を始めたところだよ。"],
+          interview: ["初めまして。劉と申します。大学で工業工学を専攻しております。", "日本語のコミュニケーション力をさらに高めたいです。"]
+        }
+      },
+      "N2": {
+        label: "N2 進階",
+        shortDesc: "N2：自然銜接詞與準職場語彙，練習語氣細膩度，附難讀漢字假名。",
+        promptRule: "【N2 進階要求】1) reply_jp 請使用自然成熟的中高級日語，適度帶入「〜に関して」「〜わけではない」「〜ております」等 N2 句型與自然轉折詞，句子長度可達 2–4 句。2) reply_reading 僅標註較難漢字的平假名或簡要讀音提示即可。",
+        greetings: {
+          konbini: { jp: "いらっしゃいませ。お探しの商品がございましたら、お気軽にお声がけください。", reading: "おさがし / おこえがけ", zh: "歡迎光臨。若有正在尋找的商品，請隨時跟我說一聲。" },
+          station: { jp: "いらっしゃいませ。乗り換え案内でしょうか？ご希望のルートをお調べしますよ。", reading: "のりかえあんない / きぼう", zh: "您好，請問需要轉乘指引嗎？我幫您查詢合適路線喔。" },
+          friends: { jp: "久しぶりだね！最近すごく忙しそうだったけど、体調とか崩してない？", reading: "たいちょう / くずして", zh: "好久不見！最近看你好像很忙，身體狀況還好嗎？" },
+          interview: { jp: "本日はお忙しい中お越しいただき誠にありがとうございます。志望動機についてお聞かせいただけますか？", reading: "まことに / しぼうどうき", zh: "感謝您在百忙之中前來。方便請教您應徵本職缺的動機嗎？" }
+        },
+        hints: {
+          konbini: ["こちらの新商品についてお伺いしたいのですが、キャンペーンの対象でしょうか？", "領収書を分けて発行していただくことは可能ですか？"],
+          station: ["東京駅まで一番混雑を避けて行けるルートを教えていただけますか？", "遅延の影響で乗る予定だった電車が変更になったようです。"],
+          friends: ["おかげさまで何とかやってるよ。実は最近、資格の勉強を始めたところなんだ。", "仕事が一段落したから、来週あたり少し遠出しようかと思ってる。"],
+          interview: ["御社の生産管理体制に強く惹かれ、これまで学んだデータ分析力を活かしたいと考えております。", "チームでの課題解決を通じて、業務効率の改善に貢献してまいりました。"]
+        }
+      },
+      "N1": {
+        label: "N1 母語/商務",
+        shortDesc: "N1：母語級慣用語、商務敬語與細膩語感修正（即使文法沒錯也會給道地潤飾）。",
+        promptRule: "【N1 母語與商務級要求】1) reply_jp 必須達到日本人母語／正式商務水準，自然使用敬語（尊敬語・謙譲語）、慣用表現（如「お差し支えなければ」「〜を踏まえて」「〜に越したことはない」）。2) 即便學生句子文法沒有錯，也要在改進建議中指出「母語人士更精煉自然的語感差異」。3) reply_reading 僅標註難讀漢字讀音。",
+        greetings: {
+          konbini: { jp: "いらっしゃいませ。恐れ入りますが、温めが必要な商品と冷たいものは別々にお包みいたしましょうか。", reading: "おそれいりますが / べつべつ", zh: "歡迎光臨。不好意思請教一下，需要加熱的商品與冷飲要為您分開包裝嗎？" },
+          station: { jp: "お困りのご様子ですね。差し支えなければ、どちらまでのご乗車かお伺いしてもよろしいでしょうか。", reading: "さしつかえなければ / ごじょうしゃ", zh: "看您似乎在找路線。如果不介意的話，請問您要搭車前往何處呢？" },
+          friends: { jp: "いやあ、ご無沙汰してるね！相変わらず精力的に動いてるみたいで何よりだよ。最近どう？", reading: "ごぶさた / せいりょくてき", zh: "哎呀真是久違了！看你還是一樣充滿幹勁真是太好了，最近怎麼樣？" },
+          interview: { jp: "本日はご多忙の折、足をお運びくださり深謝申し上げます。これまでのご経験を踏まえ、弊社で成し遂げたいことをお話しください。", reading: "ごたぼうのおり / しんしゃ / なしとげたい", zh: "感謝您在百忙之中蒞臨。請結合您過往的經驗，談談希望在敝公司達成的目標。" }
+        },
+        hints: {
+          konbini: ["お気遣いありがとうございます。お手数ですが、別々にお願いできれば幸いです。", "先ほど購入した商品の返品手続きについて、ご対応いただくことは可能でしょうか。"],
+          station: ["恐縮ですが、品川方面への乗り継ぎが最も円滑なホームをご案内いただけますか。", "天候によるダイヤの乱れを踏まえ、振替輸送の対象区間を確認したいのですが。"],
+          friends: ["こちらこそご無沙汰！実は新しいプロジェクトを任されて、試行錯誤の毎日だよ。", "最近ようやくペースがつかめてきたところ。たまには息抜きも必要だよね。"],
+          interview: ["これまでの研究で培った課題発見力を活かし、貴社のサプライチェーン最適化に尽力いたしたく存じます。", "試行錯誤を重ねる中で、部門間の円滑な合意形成がいかに重要かを痛感いたしました。"]
+        }
+      }
+    };
+
+    const SCENARIOS = {
+      konbini: { name: "便利商店／餐廳點餐" },
+      station: { name: "東京車站問路" },
+      friends: { name: "日本朋友咖啡廳聊天" },
+      interview: { name: "日商／打工面試" }
+    };
+
+    const DEMO_RESPONSES = {
+      "すみません、コーヒーを二つがほしいです。あたためてください。": {
+        reply_jp: "かしこまりました、ホットコーヒーを二つですね！コーヒーはすでに温かいので、そのままお渡ししますね。店内で召し上がりますか？",
+        reply_reading: "かしこまりました、ほっとこーひーをふたつですね！",
+        reply_zh: "好的，兩杯熱咖啡對嗎！因為咖啡本身就是熱的，就直接為您送上囉。請問要在店內享用嗎？",
+        has_error: true,
+        user_original: "すみません、コーヒーを二つがほしいです。あたためてください。",
+        improved_jp: "すみません、ホットコーヒーを二つお願いします。",
+        corrected_jp: "すみません、ホットコーヒーを二つお願いします。",
+        error_category: "助詞重複 (を+が) ＆ 點餐語彙",
+        improvement_suggestion: "點餐時說「〜をお願いします」比「ほしいです」更自然；同一名詞不能同時加「を」和「が」，熱飲直接說「ホットコーヒー」即可，不必說「加熱」。",
+        grammar_explanation: "1) 「ほしいです」表內心願望，對店員點餐用「〜をお願いします」最自然。\n2) 受詞不可同時出現「を」與「が」。\n3) 飲料用「ホット」指定熱飲，不用「温めて」。",
+        followup_zh: "試著接續回答店員（外帶／內用）：",
+        hints: ["持ち帰りでお願いします。", "店内で飲みます。"]
+      },
+      "昨日、渋谷で友達を会いました。とても楽しかったですよ！": {
+        reply_jp: "へえ、渋谷で友達と会ったんだ！いいなあ！カフェに行ったり、買い物したりしたの？",
+        reply_reading: "へえ、しぶやでともだちとあったんだ！いいなあ！",
+        reply_zh: "哇，在澀谷跟朋友見面了啊！真好耶！你們有去咖啡廳或逛街嗎？",
+        has_error: true,
+        user_original: "昨日、渋谷で友達を会いました。とても楽しかったですよ！",
+        improved_jp: "昨日、渋谷で友達に（と）会ったよ。とても楽しかった！",
+        corrected_jp: "昨日、渋谷で友達に（と）会ったよ。とても楽しかった！",
+        error_category: "動詞助詞 (会う用 に/と) ＆ 敬常體一致",
+        improvement_suggestion: "「会う」的對象助詞要用「に」或「と」（不是「を」）；跟朋友聊天把「〜ました／〜ですよ」改成常體「会ったよ／楽しかった！」會更自然親切。",
+        grammar_explanation: "1) 動詞「会う（見面）」對象助詞固定用「に」或「と」，不可用「を」。\n2) 朋友聊天建議全句統一用常體（普通形）。",
+        followup_zh: "用常體繼續分享你們做了什麼：",
+        hints: ["うん、一緒にラーメンを食べて、映画も見たよ！", "カフェで二時間ぐらい話したんだ。"]
+      },
+      "東京駅はどこで行きますか？電車の乗りたいです。": {
+        reply_jp: "東京駅へいらっしゃりたいんですね！それでしたら、目の前の青い看板の「丸ノ内線」に乗ってください。",
+        reply_reading: "とうきょうえきへいらっしゃりたいんですね！まるのうちせんにのってください。",
+        reply_zh: "您想去東京車站對嗎！那樣的話，請搭乘前面藍色看板的「丸之內線」喔。",
+        has_error: true,
+        user_original: "東京駅はどこで行きますか？電車の乗りたいです。",
+        improved_jp: "東京駅へはどうやって行きますか？電車に乗りたいです。",
+        corrected_jp: "東京駅へはどうやって行きますか？電車に乗りたいです。",
+        error_category: "疑問詞誤用 (どこで→どうやって) ＆ 助詞 (に)",
+        improvement_suggestion: "問「怎麼去」要用方法疑問詞「どうやって」（「どこで」是問在哪裡做動作）；搭車固定用「電車に乗る」（に，不是の）。",
+        grammar_explanation: "1) 詢問交通方式用「どうやって」，非「どこで」。\n2) 動詞「乗る」的對象助詞要接「に」（電車に乗りたい）。",
+        followup_zh: "繼續問站務員車程時間：",
+        hints: ["ここから何分ぐらいかかりますか？", "ありがとうございます、乗り換えは必要ですか？"]
+      },
+      "私は工工系の劉です。日本語を勉強することが一年ぐらい。": {
+        reply_jp: "劉さん、ご専攻は工業工学なんですね。一年間も日本語を継続して勉強されていて素晴らしいです！一番得意な分野は何ですか？",
+        reply_reading: "りゅうさん、ごせんこうはこうぎょうこうがくなんですね。",
+        reply_zh: "劉同學，原來您主修工業工程呀。持續學習日文一年真的很棒！您最擅長的領域是什麼呢？",
+        has_error: true,
+        user_original: "私は工工系の劉です。日本語を勉強することが一年ぐらい。",
+        improved_jp: "工業工学を専攻しております劉と申します。日本語を勉強して一年ほどになります。",
+        corrected_jp: "工業工学を専攻しております劉と申します。日本語を勉強して一年ほどになります。",
+        error_category: "面試敬語詞彙 ＆ 期間表達句型",
+        improvement_suggestion: "中文「工工系」在日文面試要講完整名稱「工業工学を専攻しております」；「學了大約一年」要用「〜を勉強して一年ほどになります」。",
+        grammar_explanation: "1) 避免中式簡稱，改用「工業工学を専攻しております」＋謙讓語「〜と申します」。\n2) 持續期間句型用「〜て〜になります」。",
+        followup_zh: "用面試敬語回答自己的專長：",
+        hints: ["データ分析やプログラミングが得意です。", "日本の製造業や品質管理に強い関心があります。"]
+      }
+    };
+
+    const state = {
+      level: "N4-N3",
+      scenario: "konbini",
+      speed: 0.95,
+      voiceEngine: "Leda",
+      autoSpeak: true,
+      hasInteracted: false,
+      currentAudio: null,
+      ttsCache: new Map(),
+      ttsInFlight: new Map(),
+      workingTtsModel: "",
+      deadTtsModels: new Set(),
+      rooms: {
+        konbini: { messages: [], apiHistory: [], initialized: false },
+        station: { messages: [], apiHistory: [], initialized: false },
+        friends: { messages: [], apiHistory: [], initialized: false },
+        interview: { messages: [], apiHistory: [], initialized: false }
+      },
+      reviewItems: [],
+      selectedReviewIdx: -1,
+      discoveredChatModels: [],
+      discoveredTtsModels: [],
+      discoveredKey: "",
+      lastCardData: {
+        user_original: "尚未收錄錯題（送出含文法錯誤的句子後會自動出現在此）",
+        corrected_jp: "まずは左のテスト文か自分の日本語を送ってみよう！",
+        error_category: "等待練習紀錄",
+        grammar_explanation: "每次你送出句子，AI 除了接話外，也會在對話框內提供「改進建議」；若有文法錯誤，還會自動收錄至上方錯題清單與本張圖卡。"
+      }
+    };
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const modeDot = document.getElementById("modeDot");
+    const modeText = document.getElementById("modeText");
+    const chatMessages = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const activeVoiceBadge = document.getElementById("activeVoiceBadge");
+    const reviewList = document.getElementById("reviewList");
+    const reviewCountBadge = document.getElementById("reviewCountBadge");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateModeBadge() {
+      const hasKey = apiKeyInput.value.trim().length > 10;
+      modeDot.classList.toggle("live", hasKey);
+      modeText.textContent = hasKey ? `即時連線：${modelSelect.value}` : "Demo 展示模式";
+    }
+
+    function buildSystemPrompt() {
+      const lv = LEVEL_PROFILES[state.level];
+      const sc = SCENARIOS[state.scenario];
+      return `你是一位親切、專業的日文家教（Nihongo Sensei AI）。
+目標使用者：台灣學習者，目前選擇的程度為【${lv.label}】，目前情境為【${sc.name}】。
+
+${lv.promptRule}
+
+教學與回饋原則：
+1. 自然延續當前情境與使用者對話（reply_jp），嚴格符合上述【${lv.label}】程度難度與字數。
+2. 針對使用者剛剛輸入的句子（user_original），一律給予「改進建議（improvement_suggestion）」與「更自然/更進階的說法（improved_jp）」；若有實質文法、助詞、動詞活用或敬常體錯誤，將 has_error 設為 true（供右側錯題本收錄），若文法正確僅為更道地潤飾則設 has_error 為 false。
+3. 必須嚴格回傳純 JSON（不要加 markdown 標記以外的多餘文字）：
+{
+  "reply_jp": "符合程度與情境的日文回覆",
+  "reply_reading": "依程度提供羅馬拼音(N5)、全平假名(N4-N3)、或難字讀音(N2/N1)",
+  "reply_zh": "reply_jp 的繁體中文翻譯",
+  "has_error": true 或 false,
+  "user_original": "使用者的原句",
+  "improved_jp": "幫使用者改進／潤飾後的日文說法",
+  "corrected_jp": "與 improved_jp 相同的最自然改寫句",
+  "error_category": "簡短標籤（例如：助詞誤用 (に/で) 或 語氣潤飾）",
+  "improvement_suggestion": "用繁體中文精準指出剛才這句可以怎麼改進（限 90 字內）",
+  "grammar_explanation": "較完整的文法原理解析，供右側復盤圖卡顯示（限 120 字內）",
+  "followup_zh": "一句中文提示引導下一步回答",
+  "hints": ["符合目前【${lv.label}】程度的參考回答 1", "參考回答 2"]
+}`;
+    }
+
+    // Audio Playback (Fast Gemini TTS + Instant Browser Fallback)
+    function pcm16Base64ToWavUrl(base64Pcm, sampleRate = 24000) {
+      const bin = atob(base64Pcm);
+      const pcmBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) pcmBytes[i] = bin.charCodeAt(i);
+      const wavBuffer = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(wavBuffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(wavBuffer, 44).set(pcmBytes);
+      return URL.createObjectURL(new Blob([wavBuffer], { type: "audio/wav" }));
+    }
+
+    function speakWithBrowserFemale(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ja-JP";
+      utter.rate = state.speed;
+      utter.pitch = 1.06;
+      const voices = window.speechSynthesis.getVoices();
+      const jaVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
+      const lower = v => v.name.toLowerCase();
+      const preferred =
+        jaVoices.find(v => lower(v).includes("nanami") && lower(v).includes("natural")) ||
+        jaVoices.find(v => lower(v).includes("nanami")) ||
+        jaVoices.find(v => lower(v).includes("google 日本語")) ||
+        jaVoices.find(v => ["ayumi", "haruka", "kyoko", "o-ren", "female"].some(k => lower(v).includes(k))) ||
+        jaVoices[0];
+      if (preferred) utter.voice = preferred;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function playAudioUrl(url, labelText) {
+      const audio = new Audio(url);
+      audio.playbackRate = state.speed;
+      state.currentAudio = audio;
+      activeVoiceBadge.textContent = labelText;
+      voiceStatus.textContent = labelText;
+      try {
+        await audio.play();
+      } catch (err) {
+        if (err && err.name === "NotAllowedError") {
+          activeVoiceBadge.textContent = "🔊 點擊朗讀按鈕即可播放";
+          return;
+        }
+        throw err;
+      }
+    }
+
+    async function fetchGeminiTtsUrl(text, voiceName) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey || !text || voiceName === "browser") return null;
+
+      const cacheKey = `${voiceName}::${text}`;
+      if (state.ttsCache.has(cacheKey)) return state.ttsCache.get(cacheKey);
+      if (state.ttsInFlight.has(cacheKey)) return state.ttsInFlight.get(cacheKey);
+
+      const job = (async () => {
+        const rawCandidates = [
+          state.workingTtsModel,
+          ...(state.discoveredTtsModels || []),
+          "gemini-3.8-flash-lite-tts",
+          "gemini-3.8-flash-tts",
+          "gemini-3.1-flash-tts-preview",
+          "gemini-2.5-flash-preview-tts"
+        ].filter(Boolean);
+        const ttsCandidates = Array.from(new Set(rawCandidates)).filter(m => !state.deadTtsModels.has(m));
+
+        for (const ttsModel of ttsCandidates) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 7000);
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                contents: [{ parts: [{ text }] }],
+                generationConfig: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: {
+                    voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+                  }
+                }
+              })
+            });
+            if (!res.ok) {
+              if (res.status === 404 || res.status === 400) state.deadTtsModels.add(ttsModel);
+              continue;
+            }
+            const data = await res.json();
+            const part = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data);
+            const inline = part?.inlineData || part?.inline_data;
+            if (!inline?.data) continue;
+            const mime = inline.mimeType || inline.mime_type || "";
+            let audioUrl;
+            if (mime.includes("pcm") || mime.includes("L16") || !mime.includes("/")) {
+              const rateMatch = mime.match(/rate=(\d+)/);
+              const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              audioUrl = pcm16Base64ToWavUrl(inline.data, rate);
+            } else {
+              const bin = atob(inline.data);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              audioUrl = URL.createObjectURL(new Blob([arr], { type: mime }));
+            }
+            state.workingTtsModel = ttsModel;
+            state.ttsCache.set(cacheKey, audioUrl);
+            return audioUrl;
+          } catch {
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+        return null;
+      })();
+
+      state.ttsInFlight.set(cacheKey, job);
+      try {
+        return await job;
+      } finally {
+        state.ttsInFlight.delete(cacheKey);
+      }
+    }
+
+    function prefetchJapanese(text) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!text || !apiKey || state.voiceEngine === "browser") return;
+      fetchGeminiTtsUrl(text, state.voiceEngine).catch(() => null);
+    }
+
+    async function speakJapanese(text, triggerBtn = null) {
+      if (!text) return;
+      if (state.currentAudio) {
+        state.currentAudio.pause();
+        state.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      const apiKey = apiKeyInput.value.trim();
+      const voiceName = state.voiceEngine;
+      if (!apiKey || voiceName === "browser") {
+        activeVoiceBadge.textContent = apiKey ? "⚡ 瀏覽器日語女聲" : "⚡ 瀏覽器日語女聲 (Demo)";
+        speakWithBrowserFemale(text);
+        return;
+      }
+
+      const cacheKey = `${voiceName}::${text}`;
+      if (state.ttsCache.has(cacheKey)) {
+        try {
+          await playAudioUrl(state.ttsCache.get(cacheKey), `⚡ Gemini 女聲 (${voiceName})`);
+          return;
+        } catch {}
+      }
+
+      if (triggerBtn) {
+        if (!triggerBtn.dataset.origLabel) triggerBtn.dataset.origLabel = triggerBtn.textContent;
+        triggerBtn.textContent = "⏳ 語音準備中...";
+        triggerBtn.disabled = true;
+      }
+      activeVoiceBadge.textContent = `🌸 Gemini 女聲 (${voiceName}) 合成中...`;
+
+      try {
+        const audioUrl = await fetchGeminiTtsUrl(text, voiceName);
+        if (audioUrl) {
+          await playAudioUrl(audioUrl, `🌸 Gemini 女聲 (${voiceName})`);
+          return;
+        }
+      } catch {
+      } finally {
+        if (triggerBtn && triggerBtn.dataset.origLabel) {
+          triggerBtn.textContent = triggerBtn.dataset.origLabel;
+          triggerBtn.disabled = false;
+        }
+      }
+
+      activeVoiceBadge.textContent = "⚡ 瀏覽器日語女聲 (即時備援)";
+      speakWithBrowserFemale(text);
+    }
+
+    // Per-Scenario Independent Chat Rooms (4 separate rooms preserving their own history)
+    function getCurrentRoom() {
+      return state.rooms[state.scenario];
+    }
+
+    function makeGreetingMessage(scenarioId, levelId) {
+      const lv = LEVEL_PROFILES[levelId];
+      const g = lv.greetings[scenarioId];
+      const h = lv.hints[scenarioId];
+      return {
+        type: "bot",
+        isGreeting: true,
+        levelLabel: lv.label,
+        scenarioName: SCENARIOS[scenarioId].name,
+        data: {
+          reply_jp: g.jp,
+          reply_reading: g.reading,
+          reply_zh: g.zh,
+          followup_zh: `用【${lv.label}】程度練習回答（或點下方參考句）：`,
+          hints: h
+        }
+      };
+    }
+
+    function ensureRoomInitialized(scenarioId) {
+      const room = state.rooms[scenarioId];
+      if (!room.initialized) {
+        room.messages = [makeGreetingMessage(scenarioId, state.level)];
+        room.initialized = true;
+      }
+    }
+
+    function updateRoomBadges() {
+      const icons = { konbini: "🏪", station: "🚉", friends: "☕", interview: "💼" };
+      document.getElementById("activeRoomTitle").textContent = `${icons[state.scenario] || "💬"} ${SCENARIOS[state.scenario].name}`;
+      Object.keys(SCENARIOS).forEach(sc => {
+        const badge = document.querySelector(`[data-room-badge="${sc}"]`);
+        if (!badge) return;
+        const count = state.rooms[sc].messages.filter(m => m.type === "user").length;
+        badge.textContent = count > 0 ? `已留 ${count} 輪` : "";
+        badge.classList.toggle("has-msgs", count > 0);
+      });
+    }
+
+    function appendDivider(text) {
+      const div = document.createElement("div");
+      div.className = "divider-pill";
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendUserBubble(text, metaTag = null) {
+      const div = document.createElement("div");
+      div.className = "msg user";
+      const tag = metaTag || `${LEVEL_PROFILES[state.level].label} ｜ ${SCENARIOS[state.scenario].name}`;
+      div.innerHTML = `<div class="bubble-user"><span class="meta-tag">${escapeHtml(tag)}</span>${escapeHtml(text)}</div>`;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendBotCard(data, isGreeting = false, shouldAutoSpeak = false, levelLabel = null, scenarioName = null) {
+      const div = document.createElement("div");
+      div.className = "msg bot";
+      const lvText = levelLabel || LEVEL_PROFILES[state.level].label;
+      const scText = scenarioName || SCENARIOS[state.scenario].name;
+      const hintsHtml = (data.hints || [])
+        .map(h => `<button class="hint-chip" data-hint="${escapeHtml(h)}">💬 ${escapeHtml(h)}</button>`)
+        .join("");
+
+      let adviceBlock = "";
+      if (!isGreeting) {
+        const improved = data.improved_jp || data.corrected_jp || data.user_original;
+        const savedTag = data.has_error ? `<span class="advice-saved-tag">📌 已收錄右側文法復盤</span>` : "";
+        adviceBlock = `
+          <div class="advice-box ${data.has_error ? "" : "ok"}">
+            <div class="advice-header">
+              <span>${data.has_error ? "✍️ 你剛才那句的文法更正與改進建議" : "✨ 你剛才那句的表達潤飾建議"}</span>
+              ${savedTag}
+            </div>
+            <div class="advice-compare">
+              <div class="diff-bad">
+                <span class="diff-label" style="color:var(--vermilion);">你的原句</span>
+                ${escapeHtml(data.user_original)}
+              </div>
+              <div class="diff-good">
+                <span class="diff-label" style="color:var(--matcha);">建議改進說法</span>
+                <strong>${escapeHtml(improved)}</strong>
+                <div><button class="tts-inline-btn" data-speak="${escapeHtml(improved)}" style="margin-top:4px; padding:3px 8px;">🔊 聽建議句</button></div>
+              </div>
+            </div>
+            <div style="font-size:12.5px; color:#334155;">${escapeHtml(data.improvement_suggestion || data.grammar_explanation)}</div>
+          </div>`;
+      }
+
+      div.innerHTML = `
+        <div class="bot-response-card">
+          <div class="reply-main">
+            <div class="reply-meta-row">
+              <span class="level-pill">${escapeHtml(lvText)} 回覆</span>
+              <span style="font-size:11.5px; color:#475569;">${escapeHtml(scText)}</span>
+            </div>
+            <div class="reply-jp">${escapeHtml(data.reply_jp)}</div>
+            ${data.reply_reading ? `<div class="reply-reading">${escapeHtml(data.reply_reading)}</div>` : ""}
+            <div class="reply-zh">🇹🇼 ${escapeHtml(data.reply_zh)}</div>
+            <button class="tts-inline-btn" data-speak="${escapeHtml(data.reply_jp)}">🔊 朗讀這句日文（練聽力 ${state.speed}x）</button>
+          </div>
+          ${adviceBlock}
+          <div class="followup-box">
+            <strong>💡 ${escapeHtml(data.followup_zh || "試著用目前程度接續回答：")}</strong>
+            <div class="hint-chips">${hintsHtml}</div>
+          </div>
+        </div>
+      `;
+
+      div.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => speakJapanese(btn.dataset.speak, btn));
+      });
+      div.querySelectorAll("[data-hint]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          userInput.value = btn.dataset.hint;
+          userInput.focus();
+        });
+      });
+
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      if (shouldAutoSpeak && state.autoSpeak && state.hasInteracted && !isGreeting) {
+        speakJapanese(data.reply_jp);
+      }
+    }
+
+    function renderCurrentRoom() {
+      ensureRoomInitialized(state.scenario);
+      chatMessages.innerHTML = "";
+      const room = getCurrentRoom();
+      room.messages.forEach(m => {
+        if (m.type === "divider") {
+          appendDivider(m.text);
+        } else if (m.type === "user") {
+          appendUserBubble(m.text, m.metaTag);
+        } else if (m.type === "bot") {
+          appendBotCard(m.data, !!m.isGreeting, false, m.levelLabel, m.scenarioName);
+        }
+      });
+      updateRoomBadges();
+      const lastBot = [...room.messages].reverse().find(m => m.type === "bot" && m.data?.reply_jp);
+      if (lastBot) prefetchJapanese(lastBot.data.reply_jp);
+    }
+
+    // Right-Side Cumulative Grammar Review + PNG Flashcard
+    function addGrammarReviewItem(data) {
+      if (!data.has_error) return;
+      const item = {
+        level: state.level,
+        scenario: SCENARIOS[state.scenario].name,
+        user_original: data.user_original,
+        corrected_jp: data.corrected_jp || data.improved_jp,
+        error_category: data.error_category || "文法修正",
+        grammar_explanation: data.grammar_explanation || data.improvement_suggestion || ""
+      };
+      state.reviewItems.unshift(item);
+      state.selectedReviewIdx = 0;
+      state.lastCardData = item;
+      renderReviewList();
+      drawStudyCard(item);
+    }
+
+    function renderReviewList() {
+      reviewCountBadge.textContent = `已收錄 ${state.reviewItems.length} 筆`;
+      if (state.reviewItems.length === 0) {
+        reviewList.innerHTML = `<div class="review-empty">目前還沒有收錄文法錯題。<br/>當你的句子有文法錯誤時，會自動記錄到這裡供點選複習！</div>`;
+        return;
+      }
+      reviewList.innerHTML = state.reviewItems.map((it, idx) => `
+        <div class="review-item ${idx === state.selectedReviewIdx ? "active" : ""}" data-idx="${idx}">
+          <div class="review-item-top">
+            <span>${escapeHtml(it.error_category)}</span>
+            <span style="color:var(--indigo);">${escapeHtml(it.level)}｜${escapeHtml(it.scenario)}</span>
+          </div>
+          <div class="review-bad">${escapeHtml(it.user_original)}</div>
+          <div class="review-good">✔ ${escapeHtml(it.corrected_jp)}</div>
+        </div>
+      `).join("");
+
+      reviewList.querySelectorAll(".review-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const idx = parseInt(el.dataset.idx, 10);
+          state.selectedReviewIdx = idx;
+          state.lastCardData = state.reviewItems[idx];
+          renderReviewList();
+          drawStudyCard(state.lastCardData);
+        });
+      });
+    }
+
+    function drawStudyCard(data) {
+      const canvas = document.getElementById("studyCardCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+
+      ctx.fillStyle = "#FFFDF9";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#23395B";
+      ctx.fillRect(0, 0, W, 114);
+      ctx.fillStyle = "#D6453A";
+      ctx.fillRect(0, 114, W, 8);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 28px 'Noto Sans TC', sans-serif";
+      ctx.fillText("Nihongo Sensei｜文法復盤圖卡", 30, 52);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "16px 'Noto Sans TC', sans-serif";
+      ctx.fillText(`程度：${data.level || state.level} ｜ 情境：${data.scenario || SCENARIOS[state.scenario].name}`, 30, 86);
+
+      ctx.fillStyle = "#FCECEB";
+      roundRect(ctx, 30, 144, W - 60, 46, 12, true);
+      ctx.fillStyle = "#D6453A";
+      ctx.font = "bold 18px 'Noto Sans TC', sans-serif";
+      ctx.fillText("重點標籤：" + (data.error_category || "文法複習"), 46, 174);
+
+      ctx.fillStyle = "#FFF5F5";
+      roundRect(ctx, 30, 210, W - 60, 140, 14, true);
+      ctx.strokeStyle = "#F5C2BE";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 30, 210, W - 60, 140, 14, false, true);
+      ctx.fillStyle = "#D6453A";
+      ctx.font = "bold 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText("✘ 原本說法", 46, 240);
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "bold 20px 'Noto Sans JP', 'Noto Sans TC', sans-serif";
+      wrapText(ctx, data.user_original || "", 46, 276, W - 92, 28);
+
+      ctx.fillStyle = "#E8F5EE";
+      roundRect(ctx, 30, 368, W - 60, 148, 14, true);
+      ctx.strokeStyle = "#A7DFC1";
+      roundRect(ctx, 30, 368, W - 60, 148, 14, false, true);
+      ctx.fillStyle = "#2B7A58";
+      ctx.font = "bold 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText("✔ 更自然的道地說法", 46, 398);
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 21px 'Noto Sans JP', 'Noto Sans TC', sans-serif";
+      wrapText(ctx, data.corrected_jp || "", 46, 434, W - 92, 30);
+
+      ctx.fillStyle = "#F8FAFC";
+      roundRect(ctx, 30, 534, W - 60, 200, 14, true);
+      ctx.fillStyle = "#23395B";
+      ctx.font = "bold 16px 'Noto Sans TC', sans-serif";
+      ctx.fillText("📖 文法原理解析", 46, 566);
+      ctx.fillStyle = "#334155";
+      ctx.font = "17px 'Noto Sans TC', sans-serif";
+      wrapText(ctx, (data.grammar_explanation || "").replace(/\n/g, " "), 46, 598, W - 92, 27);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "13px 'Noto Sans TC', sans-serif";
+      ctx.fillText("Generated by Gemini 3.5 Flash-Lite + Nihongo Sensei Visual Engine", 30, 760);
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = Array.from(String(text || ""));
+      let line = "";
+      let curY = y;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, curY);
+          line = chars[i];
+          curY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) ctx.fillText(line, x, curY);
+    }
+
+    // Dynamic Gemini Model Discovery & 503/429 Auto-Retry
+    async function discoverGeminiModels(apiKey) {
+      if (state.discoveredKey === apiKey && state.discoveredChatModels.length > 0) return;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const allNames = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""));
+
+        const chat = allNames.filter(n => n.includes("gemini") && !n.includes("tts") && !n.includes("image") && !n.includes("embedding"));
+        chat.sort((a, b) => {
+          const score = s => (s.includes("flash") ? 10 : 0) + (s.includes("3.5") ? 6 : s.includes("3.") ? 5 : s.includes("2.5") ? 3 : 0) - (s.includes("pro") ? 2 : 0);
+          return score(b) - score(a);
+        });
+        const tts = allNames.filter(n => n.includes("tts"));
+        tts.sort((a, b) => {
+          const score = s =>
+            (s.includes("lite") ? 20 : 0) +
+            (s.includes("flash") ? 10 : 0) +
+            (s.includes("3.8") ? 8 : s.includes("3.1") ? 6 : s.includes("3.") ? 5 : s.includes("2.5") ? 3 : 0) -
+            (s.includes("pro") ? 15 : 0);
+          return score(b) - score(a);
+        });
+
+        state.discoveredChatModels = chat;
+        state.discoveredTtsModels = tts;
+        state.discoveredKey = apiKey;
+
+        const room = getCurrentRoom();
+        const latestBot = [...room.messages].reverse().find(m => m.type === "bot" && m.data?.reply_jp);
+        if (latestBot) prefetchJapanese(latestBot.data.reply_jp);
+
+        if (chat.length > 0) {
+          const prev = modelSelect.value;
+          modelSelect.innerHTML = chat.slice(0, 8).map(n => `<option value="${n}">${n}</option>`).join("");
+          if (chat.includes(prev)) modelSelect.value = prev;
+          else if (chat.includes("gemini-3.5-flash-lite")) modelSelect.value = "gemini-3.5-flash-lite";
+          updateModeBadge();
+        }
+      } catch {}
+    }
+
+    function buildLevelDemoFallback(text) {
+      const lv = state.level;
+      if (lv === "N5") {
+        return {
+          reply_jp: `そうですか！「${text}」ですね。わかりました！`,
+          reply_reading: "Sou desu ka! Wakarimashita!",
+          reply_zh: `原來如此！「${text}」我聽懂了！`,
+          has_error: text.includes("が") && text.includes("を"),
+          user_original: text,
+          improved_jp: text,
+          corrected_jp: text,
+          error_category: "N5 Demo 回覆（貼上 Key 可啟用即時 AI 診斷）",
+          improvement_suggestion: "目前為 N5 簡短示範回覆。貼上 Gemini API Key 後可針對你輸入的句子即時給予 N5 級白話改進建議。",
+          grammar_explanation: "貼上 Gemini API Key 即刻啟用 N5 級文法診斷與改進建議。",
+          followup_zh: "用 N5 簡單句繼續回答：",
+          hints: LEVEL_PROFILES["N5"].hints[state.scenario]
+        };
+      }
+      if (lv === "N1") {
+        return {
+          reply_jp: `なるほど、仰る通りでございますね。「${text}」というお考えを踏まえ、さらに具体的にお伺いしてもよろしいでしょうか。`,
+          reply_reading: "おっしゃる / ふまえて / おうかがい",
+          reply_zh: `原來如此，誠如您所言。基於「${text}」的想法，方便請教您更具體的細節嗎？`,
+          has_error: false,
+          user_original: text,
+          improved_jp: text,
+          corrected_jp: text,
+          error_category: "N1 Demo 回覆（貼上 Key 可啟用母語級語感診斷）",
+          improvement_suggestion: "目前為 N1 商務敬語示範回覆。貼上 Gemini API Key 後會針對你的語感精煉度與敬語層級給出母語級潤飾建議。",
+          grammar_explanation: "貼上 Gemini API Key 即刻啟用 N1 級母語語感與商務敬語診斷。",
+          followup_zh: "以 N1 正式表達深入說明：",
+          hints: LEVEL_PROFILES["N1"].hints[state.scenario]
+        };
+      }
+      if (lv === "N2") {
+        return {
+          reply_jp: `なるほど、「${text}」ということですね。とても分かりやすいご説明です。それに関してもう少し詳しく教えていただけますか？`,
+          reply_reading: "せつめい / かんして",
+          reply_zh: `原來如此，您是說「${text}」對吧，說明得很清楚。關於這點方便再多介紹一點嗎？`,
+          has_error: false,
+          user_original: text,
+          improved_jp: text,
+          corrected_jp: text,
+          error_category: "N2 Demo 回覆（貼上 Key 可啟用進階診斷）",
+          improvement_suggestion: "目前為 N2 示範回覆。貼上 Gemini API Key 後即可針對連接詞與自然語彙給出即時建議。",
+          grammar_explanation: "貼上 Gemini API Key 即刻啟用 N2 級文法與語彙潤飾。",
+          followup_zh: "以 N2 進階句子接續對話：",
+          hints: LEVEL_PROFILES["N2"].hints[state.scenario]
+        };
+      }
+      return {
+        reply_jp: `なるほど！「${text}」ですね。とてもよく伝わりましたよ！もう少し詳しく教えてくれますか？`,
+        reply_reading: "なるほど！とてもよくつたわりましたよ！もうすこしくわしくおしえてくれますか？",
+        reply_zh: `原來如此！「${text}」這句表達得很清楚呢！可以再多分享一點細節嗎？`,
+        has_error: false,
+        user_original: text,
+        improved_jp: text,
+        corrected_jp: text,
+        error_category: "N4-N3 Demo 回覆（貼上 Key 可啟用即時診斷）",
+        improvement_suggestion: "目前為 N4–N3 示範回覆；請點左側 4 個測試鈕體驗文法更正，或貼上 Gemini API Key 啟用任何新句即時診斷。",
+        grammar_explanation: "貼上 Gemini API Key 即可針對任意自訂句子進行即時文法診斷。",
+        followup_zh: "試著接續回答：",
+        hints: LEVEL_PROFILES["N4-N3"].hints[state.scenario]
+      };
+    }
+
+    async function callGeminiTutor(text, targetRoom, levelSnapshot, scenarioSnapshot) {
+      const apiKey = apiKeyInput.value.trim();
+      const selectedModel = modelSelect.value;
+
+      if (!apiKey) {
+        await new Promise(r => setTimeout(r, 320));
+        return DEMO_RESPONSES[text] || buildLevelDemoFallback(text);
+      }
+
+      await discoverGeminiModels(apiKey);
+      const contents = [
+        ...targetRoom.apiHistory.slice(-8),
+        { role: "user", parts: [{ text: `【目前程度：${levelSnapshot}｜目前情境：${SCENARIOS[scenarioSnapshot].name}】學生輸入：${text}` }] }
+      ];
+      const payload = JSON.stringify({
+        system_instruction: { parts: [{ text: buildSystemPrompt() }] },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          response_mime_type: "application/json"
+        }
+      });
+
+      const staticFallbacks = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+      const candidates = Array.from(new Set([selectedModel, ...state.discoveredChatModels, ...staticFallbacks]));
+
+      let lastErrText = "";
+      let json = null;
+      let usedModel = selectedModel;
+
+      for (const candidate of candidates.slice(0, 6)) {
+        const maxTries = candidate === selectedModel ? 2 : 1;
+        for (let attempt = 1; attempt <= maxTries; attempt++) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${candidate}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+          });
+          if (res.ok) {
+            json = await res.json();
+            usedModel = candidate;
+            break;
+          }
+          lastErrText = await res.text();
+          if (res.status === 503 || res.status === 429) {
+            voiceStatus.textContent = `⏳ ${candidate} 暫時忙碌 (${res.status})，自動重試／切換備援模型中...`;
+            await new Promise(r => setTimeout(r, 1000 * attempt));
+            continue;
+          }
+          if (res.status === 404 || res.status === 400) break;
+          throw new Error(`Gemini API 錯誤 (${res.status}): ${lastErrText}`);
+        }
+        if (json) break;
+      }
+
+      if (!json) {
+        throw new Error(`目前 Gemini 模型皆暫時忙碌 (503)，請稍候幾秒再試。詳細訊息：${lastErrText}`);
+      }
+
+      if (usedModel !== modelSelect.value && Array.from(modelSelect.options).some(o => o.value === usedModel)) {
+        modelSelect.value = usedModel;
+        updateModeBadge();
+      }
+      modeText.textContent = `即時連線：${usedModel}`;
+
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsed = JSON.parse(cleaned);
+
+      targetRoom.apiHistory.push({ role: "user", parts: [{ text }] });
+      targetRoom.apiHistory.push({ role: "model", parts: [{ text: parsed.reply_jp || "" }] });
+      return parsed;
+    }
+
+    async function handleSendText(customText = null) {
+      const text = (customText !== null ? customText : userInput.value).trim();
+      if (!text) return;
+      state.hasInteracted = true;
+      if (customText === null) userInput.value = "";
+
+      const scenarioSnapshot = state.scenario;
+      const levelSnapshot = state.level;
+      const lvLabel = LEVEL_PROFILES[levelSnapshot].label;
+      const scName = SCENARIOS[scenarioSnapshot].name;
+      const targetRoom = state.rooms[scenarioSnapshot];
+      ensureRoomInitialized(scenarioSnapshot);
+
+      const metaTag = `${lvLabel} ｜ ${scName}`;
+      targetRoom.messages.push({ type: "user", text, metaTag });
+      appendUserBubble(text, metaTag);
+      updateRoomBadges();
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "思考與診斷中...";
+      try {
+        const result = await callGeminiTutor(text, targetRoom, levelSnapshot, scenarioSnapshot);
+        addGrammarReviewItem(result);
+        targetRoom.messages.push({ type: "bot", data: result, isGreeting: false, levelLabel: lvLabel, scenarioName: scName });
+        if (state.scenario === scenarioSnapshot) {
+          appendBotCard(result, false, true, lvLabel, scName);
+        }
+        prefetchJapanese(result.improved_jp || result.corrected_jp);
+        if (!state.autoSpeak) prefetchJapanese(result.reply_jp);
+        updateRoomBadges();
+        voiceStatus.textContent = "回覆完成！可點擊「朗讀這句日文」重複練習聽力";
+      } catch (err) {
+        alert(err.message);
+        voiceStatus.textContent = "連線發生錯誤：" + err.message;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "送出練習";
+      }
+    }
+
+    // Event Bindings
+    const savedKey = localStorage.getItem("nihongo_gemini_api_key");
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      discoverGeminiModels(savedKey);
+    }
+    apiKeyInput.addEventListener("input", () => {
+      const k = apiKeyInput.value.trim();
+      localStorage.setItem("nihongo_gemini_api_key", k);
+      state.workingTtsModel = "";
+      state.deadTtsModels.clear();
+      updateModeBadge();
+      if (k.length > 20) {
+        discoverGeminiModels(k).then(() => {
+          const latestBot = [...getCurrentRoom().messages].reverse().find(m => m.type === "bot" && m.data?.reply_jp);
+          if (latestBot) prefetchJapanese(latestBot.data.reply_jp);
+        });
+      }
+    });
+    modelSelect.addEventListener("change", updateModeBadge);
+
+    document.querySelectorAll("#levelPills .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const newLv = btn.dataset.level;
+        if (newLv === state.level) return;
+        document.querySelectorAll("#levelPills .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.level = newLv;
+        document.getElementById("levelDesc").textContent = LEVEL_PROFILES[newLv].shortDesc;
+
+        const room = getCurrentRoom();
+        ensureRoomInitialized(state.scenario);
+        const hasUserMsg = room.messages.some(m => m.type === "user");
+        if (!hasUserMsg) {
+          room.messages = [makeGreetingMessage(state.scenario, newLv)];
+          renderCurrentRoom();
+        } else {
+          const dividerText = `📌 本情境程度已調整為【${LEVEL_PROFILES[newLv].label}】（對話已保留，接下來 AI 將依此難度回覆）`;
+          room.messages.push({ type: "divider", text: dividerText });
+          appendDivider(dividerText);
+        }
+      });
+    });
+
+    document.querySelectorAll("#scenarioList .scenario-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const newSc = btn.dataset.scenario;
+        if (newSc === state.scenario) return;
+        if (state.currentAudio) {
+          state.currentAudio.pause();
+          state.currentAudio = null;
+        }
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        document.querySelectorAll("#scenarioList .scenario-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scenario = newSc;
+        renderCurrentRoom();
+      });
+    });
+
+    document.getElementById("voiceEngineSelect").addEventListener("change", (e) => {
+      state.voiceEngine = e.target.value;
+    });
+
+    document.querySelectorAll("#speedPills .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#speedPills .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.speed = parseFloat(btn.dataset.speed);
+      });
+    });
+
+    document.querySelectorAll(".preset-test-btn").forEach(btn => {
+      btn.addEventListener("click", () => handleSendText(btn.dataset.text));
+    });
+
+    document.getElementById("autoSpeakBtn").addEventListener("click", (e) => {
+      state.autoSpeak = !state.autoSpeak;
+      e.target.textContent = state.autoSpeak ? "🔊 自動朗讀：開" : "🔇 自動朗讀：關";
+    });
+
+    document.getElementById("clearChatBtn").addEventListener("click", () => {
+      state.rooms[state.scenario] = { messages: [], apiHistory: [], initialized: false };
+      renderCurrentRoom();
+    });
+
+    document.getElementById("clearReviewBtn").addEventListener("click", () => {
+      state.reviewItems = [];
+      state.selectedReviewIdx = -1;
+      renderReviewList();
+    });
+
+    sendBtn.addEventListener("click", () => handleSendText());
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendText();
+      }
+    });
+
+    document.getElementById("downloadCardBtn").addEventListener("click", () => {
+      const canvas = document.getElementById("studyCardCanvas");
+      const link = document.createElement("a");
+      link.download = `nihongo-flashcard-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Initial Load
+    updateModeBadge();
+    renderCurrentRoom();
+    drawStudyCard(state.lastCardData);
+
+    // Optional URL Params for Verification / Screenshots
+    const params = new URLSearchParams(window.location.search);
+    const demoMode = params.get("demo");
+    if (demoMode === "test1") {
+      handleSendText("すみません、コーヒーを二つがほしいです。あたためてください。");
+    } else if (demoMode === "multi") {
+      (async () => {
+        await handleSendText("すみません、コーヒーを二つがほしいです。あたためてください。");
+        document.querySelector('.scenario-btn[data-scenario="friends"]')?.click();
+        document.querySelector('#levelPills .pill-btn[data-level="N1"]')?.click();
+        await handleSendText("昨日、渋谷で友達を会いました。とても楽しかったですよ！");
+      })();
+    }
+  </script>
+</body>
+</html>
